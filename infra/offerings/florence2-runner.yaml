@@ -1,0 +1,38 @@
+capability: florence2
+description: |
+  Florence-2 vision-language runner. Accepts image inputs by URL, data URL,
+  base64, local path, or structured frame batches, runs Florence-2 through
+  Hugging Face transformers, and returns captioning, OCR, detection, or
+  region-analysis text. The runner exposes OpenAI-compatible chat completions,
+  a direct Livepeer vision analysis route, and Roboflow LMM-compatible routes.
+
+offerings:
+  - name: florence2
+    description: Analyze images with Florence-2 vision-language prompts
+    methods:
+      - POST /v1/chat/completions
+      - POST /v1/vision/analyze
+      - POST /infer/lmm
+      - POST /infer/lmm/{model_id}
+      - GET /openai:vision/options
+      - GET /v1/models
+    input: image
+    rate_card_hints:
+      unit: image
+
+models:
+  - id: florence-2-large
+    family: Microsoft Florence-2
+    notes: Default logical model id, resolved to microsoft/Florence-2-large.
+  - id: microsoft/Florence-2-large
+    family: Microsoft Florence-2
+    notes: Default Hugging Face model backing florence-2-large.
+  - id: florence-2-base
+    family: Microsoft Florence-2
+    notes: Smaller logical model id, resolved to microsoft/Florence-2-base.
+  - id: microsoft/Florence-2-base
+    family: Microsoft Florence-2
+    notes: Hugging Face model backing florence-2-base.
+  - id: florence-community/*
+    family: Florence-2 compatible
+    notes: Fully qualified community Florence model ids may be passed through.

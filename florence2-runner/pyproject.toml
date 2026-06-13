@@ -1,0 +1,28 @@
+[project]
+name = "florence2_runner"
+version = "0.1.0"
+description = "Livepeer Florence-2 vision runner."
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "fastapi>=0.115.0,<0.117.0",
+    "uvicorn[standard]>=0.30.0,<0.33.0",
+    "httpx>=0.25.0,<1.0.0",
+    "pillow>=10.0.0,<13.0.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "transformers>=4.45.0",
+    "accelerate>=0.30.0",
+    "einops>=0.7.0",
+    "timm>=1.0.0",
+]
+
+[project.scripts]
+florence2-runner = "florence2_runner.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/florence2_runner"]
+

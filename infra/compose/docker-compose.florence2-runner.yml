@@ -1,0 +1,50 @@
+# Run-only compose for florence2-runner. Build via
+# `./build-images.sh build florence2-runner`.
+#
+# Florence-2, Hugging Face, transformers, and torch caches resolve from the
+# models volume.
+
+services:
+  florence2_runner:
+    image: ${REGISTRY:-moatus}/florence2-runner:${TAG:-v0.1.0}
+    runtime: nvidia
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    environment:
+      - RUNNER_PORT=8080
+      - DEVICE=${FLORENCE2_DEVICE:-cuda}
+      - CAPABILITY_NAME=florence2
+      - METRICS_ENABLED=${FLORENCE2_METRICS_ENABLED:-false}
+      - MAX_QUEUE_SIZE=${FLORENCE2_MAX_QUEUE_SIZE:-1}
+      - MAX_IMAGE_MB=${FLORENCE2_MAX_IMAGE_MB:-20}
+      - REQUEST_TIMEOUT_SECONDS=${FLORENCE2_REQUEST_TIMEOUT_SECONDS:-20}
+      - MODEL_CACHE_DIR=/models
+      - WORK_DIR=/tmp/florence2-runner
+      - DEFAULT_MODEL=${DEFAULT_MODEL:-florence-2-large}
+      - DEFAULT_HF_MODEL=${DEFAULT_HF_MODEL:-microsoft/Florence-2-large}
+      - DEFAULT_PROMPT=${DEFAULT_PROMPT:-<CAPTION>}
+      - DEFAULT_MAX_NEW_TOKENS=${DEFAULT_MAX_NEW_TOKENS:-512}
+      - TRUST_REMOTE_CODE=${TRUST_REMOTE_CODE:-true}
+      - HF_HOME=/models/huggingface
+      - TRANSFORMERS_CACHE=/models/huggingface/transformers
+      - TORCH_HOME=/models/torch
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    ports:
+      - "${FLORENCE2_RUNNER_PORT:-8080}:8080"
+    volumes:
+      - florence2-models:/models
+      - florence2-work:/tmp/florence2-runner
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  florence2-models: {}
+  florence2-work: {}

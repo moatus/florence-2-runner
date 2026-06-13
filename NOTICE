@@ -1,0 +1,10 @@
+florence2-runner
+
+This product includes software developed for the Livepeer module runner
+workspace.
+
+The runner integrates with Hugging Face transformers, Florence-2 model
+artifacts, PyTorch, and an NVIDIA CUDA/PyTorch base image. Those dependencies
+and model artifacts are installed or downloaded from their upstream packages,
+images, and model registries and remain subject to their own licenses and
+distribution terms.
