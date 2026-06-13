@@ -96,7 +96,7 @@ def run_florence_analysis(
     elapsed = time.monotonic() - started
     text = normalize_visual_text(_extract_text(raw_response))
     result = {
-        "id": f"florence2_{uuid.uuid4().hex[:12]}",
+        "id": f"florence-2_{uuid.uuid4().hex[:12]}",
         "status": "success",
         "capability": settings.capability_name,
         "mode": "local-direct",

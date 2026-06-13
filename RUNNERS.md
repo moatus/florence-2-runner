@@ -1,8 +1,8 @@
 # Runner Reference
 
-## `florence2-runner`
+## `florence-2-runner`
 
-Serves the Livepeer `florence2` capability over HTTP. The runner
+Serves the Livepeer `florence-2` capability over HTTP. The runner
 accepts one or more image references, resolves them from URL, data URL, base64,
 local path, or structured frame batch input, and runs Florence-2 through
 Hugging Face `transformers`.
@@ -74,13 +74,13 @@ The path-selected `model_id` must match the body model id when both are present.
 |---|---|---|
 | `RUNNER_PORT` | `8080` | HTTP listen port |
 | `DEVICE` | `cuda` | `cuda` or `cpu`; CUDA is expected for production |
-| `CAPABILITY_NAME` | `florence2` | Capability advertised in responses |
+| `CAPABILITY_NAME` | `florence-2` | Capability advertised in responses |
 | `METRICS_ENABLED` | `false` | Expose `/metrics` |
 | `MAX_QUEUE_SIZE` | `1` | Concurrent in-process request slots |
 | `MAX_IMAGE_MB` | `20` | Decoded image byte limit |
 | `REQUEST_TIMEOUT_SECONDS` | `20` | Timeout for fetching image URLs |
 | `MODEL_CACHE_DIR` | `/models` | Hugging Face, transformers, and torch cache root |
-| `WORK_DIR` | `/tmp/florence2-runner` | Runtime work directory |
+| `WORK_DIR` | `/tmp/florence-2-runner` | Runtime work directory |
 | `DEFAULT_MODEL` | `florence-2-large` | Default logical model id |
 | `DEFAULT_HF_MODEL` | `microsoft/Florence-2-large` | Hugging Face model id used for `florence-2-large` |
 | `DEFAULT_PROMPT` | `<CAPTION>` | Default Florence prompt token |
@@ -89,8 +89,8 @@ The path-selected `model_id` must match the body model id when both are present.
 
 The image sets `HF_HOME=/models/huggingface`,
 `TRANSFORMERS_CACHE=/models/huggingface/transformers`, and
-`TORCH_HOME=/models/torch`. The compose file mounts `florence2-models` at
-`/models` and `florence2-work` at `/tmp/florence2-runner`.
+`TORCH_HOME=/models/torch`. The compose file mounts `florence-2-models` at
+`/models` and `florence-2-work` at `/tmp/florence-2-runner`.
 
 ### Runtime Model
 

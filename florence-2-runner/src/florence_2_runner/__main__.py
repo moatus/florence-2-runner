@@ -10,7 +10,7 @@ from .settings import RunnerSettings
 def main() -> None:
     settings = RunnerSettings()
     uvicorn.run(
-        "florence2_runner.app:app",
+        "florence_2_runner.app:app",
         host="0.0.0.0",
         port=settings.runner_port,
         log_level="info",

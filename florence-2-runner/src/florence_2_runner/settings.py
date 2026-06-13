@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-DEFAULT_CAPABILITY_NAME = "florence2"
+DEFAULT_CAPABILITY_NAME = "florence-2"
 DEFAULT_MODEL_NAME = "florence-2-large"
 DEFAULT_HF_MODEL_ID = "microsoft/Florence-2-large"
 
@@ -36,7 +36,7 @@ class RunnerSettings:
     max_image_mb: int = _int_env("MAX_IMAGE_MB", 20)
     request_timeout_seconds: int = _int_env("REQUEST_TIMEOUT_SECONDS", 20)
     model_cache_dir: Path = Path(os.getenv("MODEL_CACHE_DIR", "/models"))
-    work_dir: Path = Path(os.getenv("WORK_DIR", "/tmp/florence2-runner"))
+    work_dir: Path = Path(os.getenv("WORK_DIR", "/tmp/florence-2-runner"))
     default_model: str = os.getenv("DEFAULT_MODEL", DEFAULT_MODEL_NAME)
     default_hf_model: str = os.getenv("DEFAULT_HF_MODEL", DEFAULT_HF_MODEL_ID)
     default_prompt: str = os.getenv("DEFAULT_PROMPT", "<CAPTION>")

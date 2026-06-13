@@ -23,7 +23,7 @@ TAG="${TAG:-v0.1.0}"
 BASE_IMAGE="${BASE_IMAGE:-nvcr.io/nvidia/pytorch:25.09-py3}"
 
 ALL_IMAGES=(
-  florence2-runner
+  florence-2-runner
 )
 
 img_tag() {
@@ -45,7 +45,7 @@ build_runner() {
 
 build_one() {
   case "$1" in
-    florence2-runner) build_runner florence2-runner ;;
+    florence-2-runner) build_runner florence-2-runner ;;
     *) echo "unknown image: $1" >&2; exit 2 ;;
   esac
 }

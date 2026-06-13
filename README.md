@@ -1,6 +1,6 @@
-# florence2-runner
+# florence-2-runner
 
-Workload binary that serves the Livepeer `florence2` capability over
+Workload binary that serves the Livepeer `florence-2` capability over
 HTTP. It exposes:
 
 - an OpenAI-compatible vision chat route at `POST /v1/chat/completions`
@@ -17,7 +17,7 @@ Docker image per capability; one process per broker-dispatched container.
 
 | Image | Language | Capability |
 |---|---|---|
-| `florence2-runner` | Python | `florence2` backed by Florence-2 |
+| `florence-2-runner` | Python | `florence-2` backed by Florence-2 |
 
 The intended integration path for general-purpose clients is
 `POST /v1/chat/completions` with OpenAI-style `image_url` message parts. Direct
@@ -98,7 +98,7 @@ Every normal operator gesture is Docker-first:
 
 ```bash
 ./build-images.sh build                         # build all images
-./build-images.sh build florence2-runner        # build the runner
+./build-images.sh build florence-2-runner        # build the runner
 ./build-images.sh validate                      # validate compose overlays
 ./build-images.sh push                          # push to ${REGISTRY}
 ./build-images.sh clean                         # remove locally-built images
@@ -114,14 +114,14 @@ No host Python is required for Docker build/run.
 ./build-images.sh build
 
 # 2. Run the runner. The first real request may download Florence-2 weights.
-docker compose -f infra/compose/docker-compose.florence2-runner.yml up
+docker compose -f infra/compose/docker-compose.florence-2-runner.yml up
 
 # 3. Analyze an image through the direct API.
-python scripts/florence2_smoke.py
+python scripts/florence_2_smoke.py
 ```
 
 For offline / no-egress hosts, pre-stage Hugging Face, transformers, and torch
-caches into the `florence2-models` volume before starting the runner. See
+caches into the `florence-2-models` volume before starting the runner. See
 [`RUNNERS.md`](./RUNNERS.md) for environment variables and request details.
 
 ## Repo layout
@@ -136,15 +136,15 @@ caches into the `florence2-models` volume before starting the runner. See
 |   |-- dockerfiles/    # runner Dockerfile
 |   |-- env/            # .env.example template
 |   `-- offerings/      # Livepeer offering manifest
-|-- florence2-runner/
+|-- florence-2-runner/
 |   |-- pyproject.toml
-|   `-- src/florence2_runner/
+|   `-- src/florence_2_runner/
 |       |-- app.py
 |       |-- pipeline.py
 |       |-- schemas.py
 |       `-- settings.py
 |-- scripts/
-|   `-- florence2_smoke.py
+|   `-- florence_2_smoke.py
 `-- tests/
 ```
 
@@ -154,9 +154,9 @@ Common env vars:
 
 - `RUNNER_PORT` default `8080`
 - `DEVICE` default `cuda`
-- `CAPABILITY_NAME` default `florence2`
+- `CAPABILITY_NAME` default `florence-2`
 - `MODEL_CACHE_DIR` default `/models`
-- `WORK_DIR` default `/tmp/florence2-runner`
+- `WORK_DIR` default `/tmp/florence-2-runner`
 - `MAX_QUEUE_SIZE` default `1`
 - `MAX_IMAGE_MB` default `20`
 - `REQUEST_TIMEOUT_SECONDS` default `20`
@@ -180,7 +180,7 @@ Fully qualified Hugging Face model IDs beginning with `microsoft/` or
 Fast host checks that avoid model downloads:
 
 ```bash
-PYTHONPATH=florence2-runner/src pytest -q
+PYTHONPATH=florence-2-runner/src pytest -q
 ./build-images.sh validate
 ```
 
@@ -189,8 +189,8 @@ Florence-2 model caches:
 
 ```bash
 ./build-images.sh build
-docker compose -f infra/compose/docker-compose.florence2-runner.yml up
-python scripts/florence2_smoke.py
+docker compose -f infra/compose/docker-compose.florence-2-runner.yml up
+python scripts/florence_2_smoke.py
 ```
 
 ## License

@@ -155,10 +155,10 @@ def metrics_endpoint() -> Response:
     if not settings.metrics_enabled:
         raise HTTPException(status_code=404, detail="metrics disabled")
     lines = [
-        f"livepeer_florence2_requests_total {metrics['requests_total']}",
-        f"livepeer_florence2_requests_failed_total {metrics['requests_failed_total']}",
-        f"livepeer_florence2_images_total {metrics['images_total']}",
-        f"livepeer_florence2_work_units_total {metrics['work_units_total']}",
+        f"livepeer_florence_2_requests_total {metrics['requests_total']}",
+        f"livepeer_florence_2_requests_failed_total {metrics['requests_failed_total']}",
+        f"livepeer_florence_2_images_total {metrics['images_total']}",
+        f"livepeer_florence_2_work_units_total {metrics['work_units_total']}",
     ]
     return PlainTextResponse("\n".join(lines) + "\n")
 
@@ -321,7 +321,7 @@ async def _run_many(
             "X-Livepeer-Runner-Elapsed-Seconds": f"{elapsed:.3f}",
         }
         response = {
-            "id": results[0]["id"] if len(results) == 1 else f"florence2_batch_{int(time.time())}",
+            "id": results[0]["id"] if len(results) == 1 else f"florence-2_batch_{int(time.time())}",
             "status": "success",
             "capability": settings.capability_name,
             "mode": "local-direct",

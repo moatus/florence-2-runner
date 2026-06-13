@@ -1,4 +1,4 @@
-capability: florence2
+capability: florence-2
 description: |
   Florence-2 vision-language runner. Accepts image inputs by URL, data URL,
   base64, local path, or structured frame batches, runs Florence-2 through
@@ -7,7 +7,7 @@ description: |
   a direct Livepeer vision analysis route, and Roboflow LMM-compatible routes.
 
 offerings:
-  - name: florence2
+  - name: florence-2
     description: Analyze images with Florence-2 vision-language prompts
     methods:
       - POST /v1/chat/completions

@@ -4,8 +4,8 @@ import io
 from fastapi.testclient import TestClient
 from PIL import Image
 
-import florence2_runner.app as runner_app
-from florence2_runner.settings import RunnerSettings
+import florence_2_runner.app as runner_app
+from florence_2_runner.settings import RunnerSettings
 
 
 def _png_data_url() -> str:
@@ -17,9 +17,9 @@ def _png_data_url() -> str:
 
 def _fake_result(request, _settings):
     return {
-        "id": "florence2_test_1",
+        "id": "florence-2_test_1",
         "status": "success",
-        "capability": "florence2",
+        "capability": "florence-2",
         "mode": "local-direct",
         "model": request.model,
         "prompt": request.prompt,
@@ -40,7 +40,7 @@ def _client(monkeypatch, tmp_path):
     return TestClient(runner_app.app)
 
 
-def test_florence2_runner_options_and_models(monkeypatch, tmp_path):
+def test_florence_2_runner_options_and_models(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
 
     models = client.get("/v1/models")
@@ -56,7 +56,7 @@ def test_florence2_runner_options_and_models(monkeypatch, tmp_path):
     assert body["work_units"]["response_header"] == "X-Livepeer-Work-Units"
 
 
-def test_florence2_runner_openai_chat_completions(monkeypatch, tmp_path):
+def test_florence_2_runner_openai_chat_completions(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
 
     response = client.post(
@@ -83,7 +83,7 @@ def test_florence2_runner_openai_chat_completions(monkeypatch, tmp_path):
     assert body["analysis"]["results"][0]["prompt"] == "<CAPTION>"
 
 
-def test_florence2_runner_vision_analyze(monkeypatch, tmp_path):
+def test_florence_2_runner_vision_analyze(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
 
     response = client.post(
@@ -99,7 +99,7 @@ def test_florence2_runner_vision_analyze(monkeypatch, tmp_path):
     assert body["results"][0]["prompt"] == "<OCR>"
 
 
-def test_florence2_runner_vision_analyze_accepts_structured_input_contract(monkeypatch, tmp_path):
+def test_florence_2_runner_vision_analyze_accepts_structured_input_contract(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
 
     response = client.post(
@@ -115,10 +115,10 @@ def test_florence2_runner_vision_analyze_accepts_structured_input_contract(monke
     assert response.status_code == 200
     body = response.json()
     assert body["task"] == "caption"
-    assert body["x_livepeer"]["capability"] == "florence2"
+    assert body["x_livepeer"]["capability"] == "florence-2"
 
 
-def test_florence2_runner_infer_lmm_compatibility(monkeypatch, tmp_path):
+def test_florence_2_runner_infer_lmm_compatibility(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
 
     response = client.post(
