@@ -19,6 +19,8 @@ from .pipeline import (
     normalize_analysis_inputs,
     normalize_image_references,
     normalize_task_to_prompt,
+    loaded_model_facts,
+    preload_florence_model,
     run_florence_analysis,
 )
 from .schemas import (
@@ -35,6 +37,7 @@ WORK_UNITS_HEADER = "X-Livepeer-Work-Units"
 settings = RunnerSettings()
 startup_error: Optional[str] = None
 runtime_facts = {"cuda_available": False}
+model_facts = {"model_loaded": False}
 metrics = {
     "requests_total": 0,
     "requests_failed_total": 0,
@@ -50,9 +53,13 @@ app = FastAPI(title="Livepeer Florence-2 Vision Runner")
 
 @app.on_event("startup")
 async def startup() -> None:
-    global startup_error, runtime_facts
+    global startup_error, runtime_facts, model_facts
     try:
         runtime_facts = assert_runtime_ready(settings)
+        if settings.preload_model_on_startup:
+            model_facts = await run_in_threadpool(preload_florence_model, settings)
+        else:
+            model_facts = loaded_model_facts()
         startup_error = None
     except Exception as error:
         startup_error = str(error)
@@ -81,6 +88,7 @@ def healthz() -> JSONResponse:
                 "status": "error",
                 "device": settings.device,
                 "cuda_available": runtime_facts.get("cuda_available", False),
+                "model_loaded": model_facts.get("model_loaded", False),
                 "error": startup_error,
             },
         )
@@ -93,6 +101,7 @@ def healthz() -> JSONResponse:
             "cuda_device_count": runtime_facts.get("cuda_device_count", 0),
             "cuda_device_name": runtime_facts.get("cuda_device_name"),
             "model": settings.default_model,
+            **model_facts,
         }
     )
 

@@ -32,6 +32,33 @@ Runtime validation artifacts and local benchmark captures should stay out of
 git. Treat [`README.md`](./README.md), [`RUNNERS.md`](./RUNNERS.md), and the
 runner options endpoint as the current contract documentation.
 
+## Orchestrator deployment
+
+For Livepeer orchestrators, this runner is a single standalone container. Do
+not run `livepeer-roboflow` or its Compose stack to operate this model service.
+
+Start with [`ORCHESTRATOR.md`](./ORCHESTRATOR.md). The minimal handoff is:
+
+```bash
+docker run --rm --name florence-2-runner \
+  --gpus all \
+  --ipc=host \
+  --ulimit memlock=-1 \
+  --ulimit stack=67108864 \
+  -p 8080:8080 \
+  -v florence-2-models:/models \
+  -v florence-2-work:/tmp/florence-2-runner \
+  moatus/florence-2-runner:v0.1.0
+```
+
+Then give the workflow operator the runner base URL, for example
+`FLORENCE2_RUNNER_URL=http://orch-host:8080`.
+
+By default the container downloads and loads the fixed Florence model before
+`/healthz` reports ready.
+Persist `/models` so subsequent restarts do not re-download weights. The image
+health check includes a 10-minute cold-start grace period.
+
 ## API surfaces
 
 | Surface | Path | Use when | Transport |
@@ -150,22 +177,25 @@ caches into the `florence-2-models` volume before starting the runner. See
 
 ## Configuration
 
-Common env vars:
+Operational env vars:
 
 - `RUNNER_PORT` default `8080`
 - `DEVICE` default `cuda`
-- `CAPABILITY_NAME` default `florence-2`
 - `MODEL_CACHE_DIR` default `/models`
 - `WORK_DIR` default `/tmp/florence-2-runner`
 - `MAX_QUEUE_SIZE` default `1`
 - `MAX_IMAGE_MB` default `20`
 - `REQUEST_TIMEOUT_SECONDS` default `20`
 - `METRICS_ENABLED` default `false`
-- `DEFAULT_MODEL` default `florence-2-large`
-- `DEFAULT_HF_MODEL` default `microsoft/Florence-2-large`
-- `DEFAULT_PROMPT` default `<CAPTION>`
-- `DEFAULT_MAX_NEW_TOKENS` default `512`
-- `TRUST_REMOTE_CODE` default `true`
+- `PRELOAD_MODEL_ON_STARTUP` default `true`
+
+Fixed runner constants:
+
+- capability `florence-2`
+- default model `florence-2-large`
+- Hugging Face model `microsoft/Florence-2-large`
+- default prompt `<CAPTION>`
+- default max new tokens `512`
 
 Supported short model IDs are:
 

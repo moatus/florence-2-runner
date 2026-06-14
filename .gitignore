@@ -7,6 +7,8 @@ Thumbs.db
 venv/
 ENV/
 env/
+!infra/env/
+!infra/env/*.example
 __pycache__/
 *.py[cod]
 *.so
@@ -34,4 +36,3 @@ tmp/
 logs/
 *.log
 references/
-

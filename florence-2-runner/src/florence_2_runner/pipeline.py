@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .schemas import FlorenceAnalysisRequest, ImageReference
 from .settings import RunnerSettings, configure_cache_environment
@@ -74,6 +74,28 @@ def assert_runtime_ready(settings: RunnerSettings) -> Dict[str, Any]:
     }
 
 
+def preload_florence_model(settings: RunnerSettings) -> Dict[str, Any]:
+    """Download and load the configured default model before serving traffic."""
+    bundle = _ensure_model(settings.default_model, settings)
+    return {
+        "model_loaded": True,
+        "model": bundle.model_id,
+        "hf_model": bundle.hf_model_id,
+        "device": bundle.device,
+    }
+
+
+def loaded_model_facts() -> Dict[str, Any]:
+    if _loaded_model is None:
+        return {"model_loaded": False}
+    return {
+        "model_loaded": True,
+        "model": _loaded_model.model_id,
+        "hf_model": _loaded_model.hf_model_id,
+        "device": _loaded_model.device,
+    }
+
+
 def run_florence_analysis(
     request: FlorenceAnalysisRequest,
     settings: RunnerSettings,
@@ -128,12 +150,25 @@ def load_image(reference: str | ImageReference, settings: RunnerSettings) -> Tup
         image = Image.open(io.BytesIO(data)).convert("RGB")
     except UnidentifiedImageError as error:
         raise RunnerInputError("image could not be decoded") from error
+    image = _square_pad_image(image)
     return image, {
         "source": source,
         "width": image.width,
         "height": image.height,
         "bytes": len(data),
     }
+
+
+def _square_pad_image(image: Image.Image) -> Image.Image:
+    """Normalize Florence inputs to a square canvas to satisfy the vision backbone."""
+    if image.width == image.height:
+        return image
+    side = max(image.width, image.height)
+    left = (side - image.width) // 2
+    top = (side - image.height) // 2
+    right = side - image.width - left
+    bottom = side - image.height - top
+    return ImageOps.expand(image, border=(left, top, right, bottom), fill=(0, 0, 0))
 
 
 def normalize_image_references(

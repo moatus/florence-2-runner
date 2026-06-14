@@ -74,23 +74,28 @@ The path-selected `model_id` must match the body model id when both are present.
 |---|---|---|
 | `RUNNER_PORT` | `8080` | HTTP listen port |
 | `DEVICE` | `cuda` | `cuda` or `cpu`; CUDA is expected for production |
-| `CAPABILITY_NAME` | `florence-2` | Capability advertised in responses |
 | `METRICS_ENABLED` | `false` | Expose `/metrics` |
 | `MAX_QUEUE_SIZE` | `1` | Concurrent in-process request slots |
 | `MAX_IMAGE_MB` | `20` | Decoded image byte limit |
 | `REQUEST_TIMEOUT_SECONDS` | `20` | Timeout for fetching image URLs |
 | `MODEL_CACHE_DIR` | `/models` | Hugging Face, transformers, and torch cache root |
 | `WORK_DIR` | `/tmp/florence-2-runner` | Runtime work directory |
-| `DEFAULT_MODEL` | `florence-2-large` | Default logical model id |
-| `DEFAULT_HF_MODEL` | `microsoft/Florence-2-large` | Hugging Face model id used for `florence-2-large` |
-| `DEFAULT_PROMPT` | `<CAPTION>` | Default Florence prompt token |
-| `DEFAULT_MAX_NEW_TOKENS` | `512` | Default generation cap |
-| `TRUST_REMOTE_CODE` | `true` | Passed to transformers model and processor loading |
+| `PRELOAD_MODEL_ON_STARTUP` | `true` | Download and load the fixed default model during startup before health is ready |
+
+The runner identity is fixed in code, not by env: capability `florence-2`,
+default model `florence-2-large`, Hugging Face model
+`microsoft/Florence-2-large`, default prompt `<CAPTION>`, and default max new
+tokens `512`.
 
 The image sets `HF_HOME=/models/huggingface`,
 `TRANSFORMERS_CACHE=/models/huggingface/transformers`, and
 `TORCH_HOME=/models/torch`. The compose file mounts `florence-2-models` at
 `/models` and `florence-2-work` at `/tmp/florence-2-runner`.
+
+With the default preload setting, `/healthz` returns ready only after the model
+is loaded. The first deployment may spend several minutes downloading model
+weights into `/models`; subsequent restarts should reuse the persisted cache.
+The image health check includes a 10-minute cold-start grace period.
 
 ### Runtime Model
 

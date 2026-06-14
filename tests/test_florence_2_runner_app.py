@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import io
 
@@ -34,10 +35,56 @@ def _client(monkeypatch, tmp_path):
     monkeypatch.setattr(
         runner_app,
         "settings",
-        RunnerSettings(device="cpu", work_dir=tmp_path, model_cache_dir=tmp_path / "models"),
+        RunnerSettings(
+            device="cpu",
+            work_dir=tmp_path,
+            model_cache_dir=tmp_path / "models",
+            preload_model_on_startup=False,
+        ),
     )
     monkeypatch.setattr(runner_app, "run_florence_analysis", _fake_result)
     return TestClient(runner_app.app)
+
+
+def test_florence_2_runner_startup_preloads_model(monkeypatch, tmp_path):
+    preload_calls = []
+
+    def fake_runtime_ready(settings):
+        return {
+            "cuda_available": False,
+            "torch_version": "test-torch",
+            "cuda_device_count": 0,
+            "cuda_device_name": None,
+        }
+
+    def fake_preload(settings):
+        preload_calls.append(settings.default_model)
+        return {
+            "model_loaded": True,
+            "model": settings.default_model,
+            "hf_model": settings.default_hf_model,
+            "device": settings.device,
+        }
+
+    monkeypatch.setattr(
+        runner_app,
+        "settings",
+        RunnerSettings(device="cpu", work_dir=tmp_path, model_cache_dir=tmp_path / "models"),
+    )
+    monkeypatch.setattr(runner_app, "startup_error", None)
+    monkeypatch.setattr(runner_app, "runtime_facts", {"cuda_available": False})
+    monkeypatch.setattr(runner_app, "model_facts", {"model_loaded": False})
+    monkeypatch.setattr(runner_app, "assert_runtime_ready", fake_runtime_ready)
+    monkeypatch.setattr(runner_app, "preload_florence_model", fake_preload)
+
+    asyncio.run(runner_app.startup())
+
+    assert preload_calls == ["florence-2-large"]
+    response = runner_app.healthz()
+    assert response.status_code == 200
+    assert response.body
+    assert b'"model_loaded":true' in response.body
+    assert b'"hf_model":"microsoft/Florence-2-large"' in response.body
 
 
 def test_florence_2_runner_options_and_models(monkeypatch, tmp_path):
